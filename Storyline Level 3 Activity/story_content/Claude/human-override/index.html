@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Override</title>
+<meta name="author" content="K S Shoban">
+<!-- Human Override. Copyright (c) 2026 K S Shoban. All rights reserved. -->
+<style>
+:root{--ink:#e8f1f5;--dim:#8da4ae;--bg:#05080c;--cy:#3fe0ff;--amber:#ffb23f;--line:#1b2a33}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;inset:0;display:flex;z-index:2}
+#start{align-items:center;justify-content:center;flex-direction:column;gap:22px;background:radial-gradient(circle at 50% 60%,#0b1a24cc,#05080cf2);text-align:center;padding:24px}
+#start h1{font-size:clamp(44px,8vw,96px);font-weight:300;letter-spacing:.04em}
+#start p{max-width:46ch;color:var(--dim);line-height:1.55}
+button{font:inherit;color:var(--ink);background:#0d1b24;border:1px solid var(--cy);padding:12px 26px;border-radius:4px;cursor:pointer}
+button:hover,button:focus-visible{background:var(--cy);color:#03141a;outline:none}
+#cap{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);max-width:min(820px,90vw);text-align:center;font-size:clamp(17px,2vw,22px);line-height:1.5;padding:10px 18px;background:#02060acc;border-radius:4px;opacity:0;transition:opacity .4s;z-index:3}
+#cap.on{opacity:1}#cap.juno{color:var(--cy)}
+#mute{position:fixed;left:18px;top:14px;z-index:4;padding:6px 14px;font-size:13px}
+#hint{position:fixed;right:18px;top:14px;color:var(--dim);font-size:13px;z-index:3;opacity:0;transition:opacity .4s}
+#map{display:none;align-items:center;justify-content:center;background:#05080ce6}
+#map.on{display:flex}
+.panel{width:min(980px,94vw);display:grid;grid-template-columns:1fr 300px;gap:28px;padding:30px;border:1px solid var(--line);background:#09121aee}
+.panel h2{font-weight:400;font-size:28px;margin-bottom:4px}
+.sub{color:var(--dim);margin-bottom:18px}
+.loc{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);width:100%;text-align:left;background:none;border-radius:0}
+.loc:hover:not(:disabled),.loc:focus-visible{background:#10202b;color:var(--ink)}
+.loc:disabled:hover{background:none;color:var(--ink)}
+.loc:disabled{opacity:.45;cursor:not-allowed}
+.loc small{color:var(--dim);display:block;margin-top:2px}
+.dot{width:26px;height:26px;transform:rotate(45deg);border:2px solid var(--c);background:transparent;margin-left:4px}
+.done .dot{background:var(--c);box-shadow:0 0 14px var(--c)}
+.st{font-size:13px;color:var(--dim)}
+.side{text-align:center;border-left:1px solid var(--line);padding-left:28px}
+.bar{height:6px;background:var(--line);margin:8px 0 22px}.bar i{display:block;height:100%;background:var(--cy);width:0;transition:width .6s}
+#toast{margin-top:14px;color:var(--amber);min-height:1.4em;font-size:14px}
+#menuBtn{position:fixed;left:136px;top:14px;z-index:4;padding:6px 14px;font-size:13px;display:none}
+#menu{display:none;z-index:11;align-items:center;justify-content:center;background:#05080cf2}
+#menu.on{display:flex}
+.mrow{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.mrow.cur{background:#10202b}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:9}
+#lesson{display:none;justify-content:flex-end;align-items:flex-start;padding:6vh 4vw;pointer-events:none}
+#lesson.on{display:flex}
+#lesson .card{pointer-events:auto;width:min(540px,92vw);max-height:84vh;overflow:auto;background:#08121bf0;border:1px solid var(--line);padding:26px}
+#lesson small{color:var(--cy);letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+#lesson h2{font-weight:400;font-size:24px;margin:6px 0 14px;line-height:1.3}
+#lesson p{line-height:1.6;color:#cfe0e8}.sub{color:var(--dim)!important;margin-bottom:12px}
+#lfoot{margin-top:20px;display:flex;gap:10px}
+body.inlesson #cap{display:none}
+.pool,.zone{min-height:54px;border:1px dashed var(--line);padding:8px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.zone b{color:var(--cy);font-weight:500;font-size:14px}
+.chip{background:#10202b;border:1px solid #27424f;padding:8px 12px;border-radius:4px;cursor:grab;font-size:14px;color:var(--ink)}
+.chip.sel{border-color:var(--cy)}.chip.bad{border-color:#ff5a5a;background:#2a1519}
+.prompt{line-height:2.1!important}.tok{cursor:pointer;border-radius:3px;padding:1px 2px;border-bottom:1px dotted #5a7886}
+.tok.sel{background:#000;color:#000;border-color:#000;box-shadow:0 0 0 1px #3fe0ff}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px}.opt.good{background:#14412e;border-color:#35e08a;color:#fff}.opt.bad{background:#47171d;border-color:#ff5a5a;color:#fff}
+.ghost{border-color:#3a4b56;color:var(--dim)}.tok.hint{outline:2px dashed #ffb23f;outline-offset:2px}
+.opt.pick{border-color:var(--cy);background:#10303d}
+.fb{color:var(--amber)!important;min-height:1.4em;margin-top:10px}
+#gem{display:none;align-items:center;justify-content:center;text-align:center;background:#02060af2;z-index:8}
+#gem.on{display:flex}#gem svg{animation:pop .9s ease-out;filter:drop-shadow(0 0 24px #3fe0ff)}
+#gem h2{font-weight:300;font-size:34px;margin:14px 0 6px}#gem p{color:var(--dim);margin-bottom:22px}
+@keyframes pop{0%{transform:scale(.2) rotate(-40deg);opacity:0}70%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+
+@media(max-width:760px){.panel{grid-template-columns:1fr}.side{border:0;padding:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="start" class="layer">
+  <h1>Human Override</h1>
+  <p>An AI you helped build has turned on the city. Learn how to keep AI useful and under human control, and earn five gems to shut it down. Sound on.</p>
+  <button id="go">Begin</button>
+</div>
+<div id="cap" role="status" aria-live="polite"></div>
+<button id="mute" aria-pressed="false">Sound on</button>
+<div id="hint">Space to skip a line, M to mute</div>
+<div id="map" class="layer">
+  <div class="panel">
+    <div>
+      <h2>Course map</h2>
+      <p class="sub">Juno has marked your next destination.</p>
+      <div id="locs"></div>
+      <div id="toast"></div>
+    </div>
+    <div class="side">
+      <svg id="pendant" viewBox="0 0 200 220" width="200" role="img" aria-label="Pendant with five gem slots"></svg>
+      <p id="pct">0% complete</p>
+      <div class="bar"><i id="fill"></i></div>
+      <button id="reset">Restart story</button>
+    </div>
+  </div>
+</div>
+<button id="menuBtn" aria-haspopup="dialog">Menu</button>
+<div id="menu" class="layer"><div class="panel">
+  <div><h2>Menu</h2><p class="sub" id="mnow"></p><div id="mlist"></div><div id="mfoot" style="display:flex;gap:10px;margin-top:18px"></div></div>
+  <div class="side"><svg id="mpend" viewBox="0 0 200 220" width="180"></svg><p id="mpct"></p><div class="bar"><i id="mfill"></i></div></div>
+</div></div>
+<div id="fade"></div>
+<div id="lesson" class="layer"><div class="card"><div id="lhead"></div><div id="lbody"></div><div id="lfoot"></div></div></div>
+<div id="gem" class="layer"><div><svg id="gsvg" viewBox="0 0 100 100" width="170"></svg><h2 id="gname"></h2><p id="gsub"></p><button id="gok">Continue</button></div></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
