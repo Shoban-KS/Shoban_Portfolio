@@ -1,12 +1,12 @@
-function ExecuteScript(strId)
+function ExecuteScript(strId, triggerObject)
 {
   switch (strId)
   {
-      case "5iNusXPv12v":
-        Script1();
+      case "5qlQojDf25Y":
+        Script1(triggerObject);
         break;
-      case "6QEDXH4rE4B":
-        Script2();
+      case "66W8IgpvfYl":
+        Script2(triggerObject);
         break;
   }
 }
@@ -29,4 +29,14 @@ var slideHeight = player.slideHeight;
 var getKeyDown = player.getKeyDown;
 var keydown = player.keydown;
 var keyup = player.keyup;
+var jumpToSlide = player.jumpToSlide;
+var jumpToScene = player.jumpToScene;
+var jumpToNextSlide = player.jumpToNextSlide;
+var jumpToPreviousSlide = player.jumpToPreviousSlide;
+var replayTimeline = player.replayTimeline;
+var showLayer = player.showLayer;
+var hideLayer = player.hideLayer;
+var pauseTimeline = player.pauseTimeline;
+var resumeTimeline = player.resumeTimeline;
+var seekTimeline = player.seekTimeline;
 };

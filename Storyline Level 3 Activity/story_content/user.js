@@ -16,7 +16,17 @@ var slideHeight = player.slideHeight;
 var getKeyDown = player.getKeyDown;
 var keydown = player.keydown;
 var keyup = player.keyup;
-window.Script1 = function()
+var jumpToSlide = player.jumpToSlide;
+var jumpToScene = player.jumpToScene;
+var jumpToNextSlide = player.jumpToNextSlide;
+var jumpToPreviousSlide = player.jumpToPreviousSlide;
+var replayTimeline = player.replayTimeline;
+var showLayer = player.showLayer;
+var hideLayer = player.hideLayer;
+var pauseTimeline = player.pauseTimeline;
+var resumeTimeline = player.resumeTimeline;
+var seekTimeline = player.seekTimeline;
+window.Script1 = function(triggerObject)
 {
   var player = GetPlayer();
 
@@ -49,7 +59,7 @@ if(window.submitChecker){
 window.submitChecker = setInterval(validate,50);
 }
 
-window.Script2 = function()
+window.Script2 = function(triggerObject)
 {
   function lettersOnly(e){
 
