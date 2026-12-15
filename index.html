@@ -10,6 +10,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 "Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+.nogl body{background:radial-gradient(ellipse at 75% 5%,rgba(139,108,255,.28),transparent 55%),radial-gradient(ellipse at 5% 95%,rgba(34,211,238,.16),transparent 50%),var(--bg);background-attachment:fixed}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
 main,header,footer{position:relative;z-index:1}
 .skip{position:absolute;left:-999px;top:8px;background:var(--w);color:#000;padding:8px 14px;border-radius:8px;z-index:9}
@@ -98,21 +99,21 @@ footer{text-align:center;padding:40px 6vw 60px;color:var(--mut);font-size:14px}
 </section>
 <section id="contact">
 <h2 class="rv">Let's build something accessible</h2>
-<div class="card rv"><p style="margin:0 0 6px">Email: <a href="mailto:shoban212005@gmail.com">shoban212005@gmail.com</a></p><p style="margin:0">LinkedIn: <a href="https://www.linkedin.com/in/shobanks/" target="_blank" rel="noopener">linkedin.com/in/shobanks</a></p></div>
+<div class="card rv"><p style="margin:0 0 6px">Email: <a href="mailto:shoban212005@gmail.com">shoban212005@gmail.com</a></p><p style="margin:0">LinkedIn: <a href="https://www.linkedin.com/in/shobanks/" rel="noopener">linkedin.com/in/shobanks</a></p></div>
 </section>
 </main>
 <footer>&copy; K S Shoban. Built with Three.js.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 var JOBS=[
-["Jul 2024 – Nov 2026","Senior eLearning Developer, ELB Learning","Accessible Storyline modules, gamified JavaScript interactions, multilingual SCORM delivery, AI-assisted workflows."],
-["Jun 2019 – Jul 2024","eLearning Developer, Odborne Learning (Xpert Learning)","Immersive Storyline and Captivate training for multinationals; vendor coordination and QA."],
+["Jul 2024 – Nov 2026","Senior eLearning Developer, ELB Learning","Turned U.S. storyboards into accessible (WCAG, Section 508) Storyline modules and JavaScript gamified simulations, localized in five languages and packaged as SCORM, with AI tools speeding production. Can also build SCORM-ready courses with just Claude or ChatGPT."],
+["Jun 2019 – Jul 2024","eLearning Developer, Odborne Learning (Xpert Learning)","Built enterprise courses in Storyline and Captivate with scenarios, multimedia and assessments, working with instructional designers and SMEs to deliver SCORM-compatible LMS content. Tested navigation and compatibility, and coordinated outsourced vendors for on-time delivery."],
 ["Feb 2012 – Apr 2019","Senior Consultant / Content Developer / Courseware Engineer, IBM India","Shell, Pfizer, KeyBank, ANZ Bank. Migrated 1000+ Lectora courses to Gomo; 13-language localization."],
 ["Apr 2009 – Jun 2010 | Aug 2011 – Jan 2012","Team Leader, Procyon Infotech Pvt. Ltd.","Led a 10-member team producing digital learning for multi-client projects."],
 ["Jul 2010 – Jul 2011","Flash Programmer, Wipro Limited (via Ask Technologies)","Weekly CBT/WBT modules, XML-driven course structures, SCORM templates."],
 ["Aug 2007 – Jan 2009","Product Integrator, Edutech Dimensions","Integrated learning components from POC to Gold; SCORM, AICC and accessibility checks."],
 ["Jul 2005 – Aug 2007","Junior ActionScript Developer, Theorem India","Flash ads for AOL, Yahoo and MSN. Where it all began."]];
-var SK=["Articulate Storyline","Articulate Rise","Adobe Captivate","Animate CC","Photoshop","Gomo","Vyond","Animaker","MindSmith","SCORM","LMS","Instructional Design","Section 508","WCAG","Gamified eLearning","Google Gemini","ChatGPT","Claude","Copilot"];
+var SK=["Articulate Storyline","Articulate Rise","Adobe Captivate","Animate CC","Photoshop","Gomo","Vyond","Animaker","SCORM","LMS","Instructional Design","Section 508","WCAG","Gamified eLearning","Google Gemini","ChatGPT","Copilot"];
 var tl=document.getElementById("tl");
 JOBS.forEach(function(j){var li=document.createElement("li");li.className="card rv";li.innerHTML='<div class="d">'+j[0]+'</div><h3>'+j[1]+'</h3><p>'+j[2]+'</p>';tl.appendChild(li)});
 var ch=document.getElementById("chips");
@@ -122,7 +123,9 @@ var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("on");var n=e.target.querySelector("[data-n]");if(n&&!n.d){n.d=1;var t=+n.dataset.n,s=0;var iv=setInterval(function(){s+=Math.ceil(t/40);if(s>=t){s=t;clearInterval(iv)}n.textContent=s},30)}}})},{threshold:.15});
 document.querySelectorAll(".rv").forEach(function(e){io.observe(e)});
 
+function hasWebGL(){try{var c=document.createElement("canvas");return !!(window.WebGLRenderingContext&&(c.getContext("webgl")||c.getContext("experimental-webgl")))}catch(e){return false}}
 try{
+if(!hasWebGL())throw new Error("WebGL unavailable");
 var cv=document.getElementById("gl");
 var R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -157,7 +160,7 @@ addEventListener("resize",size);addEventListener("scroll",scroll,{passive:true})
 addEventListener("pointermove",function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(reduce)draw()});
 function loop(){t+=.012;cur+=(prog-cur)*.06;draw();requestAnimationFrame(loop)}
 size();scroll();if(!reduce)loop();
-}catch(e){document.getElementById("gl").style.display="none"}
+}catch(e){document.getElementById("gl").style.display="none";document.documentElement.classList.add("nogl")}
 </script>
 </body>
 </html>
