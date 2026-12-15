@@ -193,7 +193,10 @@ const hash=n=>{const x=sin(n*127.1)*43758.5453;return x-floor(x)};
 const noise=x=>{const i=floor(x),f=x-i,u=f*f*(3-2*f);return hash(i)*(1-u)+hash(i+1)*u};
 const fbm=x=>noise(x)*.55+noise(x*2.1+7)*.28+noise(x*4.3+3)*.17;
 const cache=new Map();
-function still(key,w,h,draw){const k=key+w+'x'+h;let c=cache.get(k);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));cache.set(k,c)}return c}
+function still(key,w,h,draw){const k=key+w+'x'+h;let c=cache.get(k);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});draw(x);x.fillStyle='#fff4ee';if(key==='h2')x.fillRect(0,h-1,1,1);cache.set(k,c)}return c}
+// Painted backgrounds live in ordinary memory, not graphics memory, so a graphics reset can't wipe them.
+// As a second guard, check once a second that each one still holds its paint.
+const intact=()=>{for(const c of cache.values())if(!c.getContext('2d',{willReadFrequently:true}).getImageData(0,c.height-1,1,1).data[3])return false;return true};
 function sky(c,w,h,...s){const g=c.createLinearGradient(0,0,0,h);s.forEach(([p,v])=>g.addColorStop(p,v));c.fillStyle=g;c.fillRect(0,0,w,h)}
 function disc(c,x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,T);c.fill()}
 function glow(c,x,y,r,col,al){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.save();c.globalAlpha=al;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
@@ -342,7 +345,7 @@ const S=[null,
   c.lineCap='round';[[-.25,.015,.2,-.05],[.25,.015,-.2,-.05],[-.17,.035,.24,.012],[.15,.04,-.24,.02]].forEach(([a,b,d,e],i)=>{c.lineWidth=k*.042;c.strokeStyle=i%2?'#2b0d16':'#3d1419';c.beginPath();c.moveTo(X+a*k,Y+b*k);c.lineTo(X+d*k,Y+e*k);c.stroke();c.lineWidth=k*.008;c.strokeStyle='#ff8a3a';c.globalAlpha=.4+.3*sin(t*3+i);c.stroke();c.globalAlpha=1});
   for(let i=0;i<110;i++){const v=.1+.13*hash(i),u=(hash(i+1)+t*v)%1,x=X+(hash(i+3)-.5)*k*.35+sin(t*1.3+i*2)*k*.05*(1+u*3)+(hash(i+7)-.5)*u*k*1.3,y=Y-k*.15-u*h*.85;c.globalAlpha=(1-u)*(.6+.4*sin(t*9+i));disc(c,x,y,h*(.002+.005*hash(i+4))*(1-u*.5),i%3?'#ffc35a':'#ff7433')}c.globalAlpha=1;
 }];
-const paint=(c,i,w,h,t)=>{c.save();S[i](c,w,h,t,min(h,w*1.45));c.restore();c.globalAlpha=1};
+const paint=(c,i,w,h,t)=>{c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#0b2440';c.fillRect(0,0,w,h);S[i](c,w,h,t,min(h,w*1.45));c.restore();c.globalAlpha=1};
 const REST=[0,2.95,8,4.8,3,2,3,2,3,3]; // a good still moment for each scene
 
 /* ───────── Stage: folding screen and opened panel ───────── */
@@ -352,17 +355,21 @@ let W=0,H=0,cur=0,next=0,prog=1,from=null,hover=0,clock=3,last=0,paused=calm.mat
 const grid=()=>innerWidth<=760;
 function boxOf(i){if(grid()){const p=LO.indexOf(i),a=W/3,b=H/3;return[p%3*a,floor(p/3)*b,a,b]}return[(i-1)*W/9,0,W/9,H]}
 function size(){const r=cv.getBoundingClientRect(),d=min(devicePixelRatio||1,1.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h||w===W&&h===H)return;W=w;H=h;cv.width=w;cv.height=h;cache.clear();thumbs=[];dirty=true}
-function thumb(i,t){const[,,w,h]=boxOf(i);let c=thumbs[i];if(!c){c=thumbs[i]=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h)}paint(c.getContext('2d'),i,c.width,c.height,t)}
+function repaint(){thumbs=[];dirty=true}
+cv.addEventListener('contextrestored',repaint);addEventListener('pageshow',repaint);document.addEventListener('visibilitychange',()=>{checked=0;repaint()});
+let checked=0,fixes=0,seen=true;new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;dirty=true}).observe(cv);
+function thumb(i,t){const[,,w,h]=boxOf(i);let c=thumbs[i];if(!c){c=thumbs[i]=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);c.addEventListener('contextrestored',repaint)}paint(c.getContext('2d'),i,c.width,c.height,t)}
 function screen(t){
   if(!thumbs[9])for(let i=1;i<=9;i++)thumb(i,t+REST[i]);
-  else if(!paused){turn=turn%9+1;thumb(turn,t+REST[turn]);if(hover&&hover!==turn)thumb(hover,t+REST[hover])}
+  else if(!paused){for(let q=0;q<3;q++){turn=turn%9+1;if(turn!==hover)thumb(turn,t+REST[turn])}if(hover)thumb(hover,t+REST[hover])}
   cx.fillStyle='#0b2440';cx.fillRect(0,0,W,H);const g9=grid();
   for(let i=1;i<=9;i++){const[x,y,w,h]=boxOf(i);cx.save();
     if(!g9){const s=H*.026,o=i%2;cx.transform(1,(o?-s:s)/w,0,(H-2*s)/H,x,o?s:0);cx.drawImage(thumbs[i],0,0,w+.6,h);const g=cx.createLinearGradient(0,0,w,0);g.addColorStop(0,o?'#00102000':'#00102066');g.addColorStop(1,o?'#00102055':'#00102000');if(hover!==i){cx.fillStyle=g;cx.fillRect(0,0,w+.6,h)}}
     else{cx.drawImage(thumbs[i],x,y,w,h);cx.fillStyle='#0b2440';cx.fillRect(x+w-2,y,3,h);cx.fillRect(x,y+h-2,w,3)}cx.restore()}
 }
 const view=(i,t)=>i?paint(cx,i,W,H,t):screen(t);
-function frame(now){requestAnimationFrame(frame);const dt=min(.05,(now-last)/1000||0);last=now;if(document.hidden)return;
+function frame(now){requestAnimationFrame(frame);const dt=min(.05,(now-last)/1000||0);last=now;if(document.hidden||!seen&&prog>=1)return;
+  if(now-checked>1000){checked=now;if(fixes<30&&!intact()){fixes++;cache.clear();repaint()}}
   if(!paused)clock+=dt;if(paused&&prog>=1&&!dirty)return;dirty=false;
   const t=paused?0:clock,tt=i=>paused&&i?REST[i]:t;
   if(prog<1){prog=calm.matches?1:min(1,prog+dt/1.1);const e=prog<.5?4*prog**3:1-pow(-2*prog+2,3)/2,[x,y,w,h]=from;view(cur,tt(cur));cx.save();cx.beginPath();cx.rect(x*(1-e),y*(1-e),w+(W-w)*e,h+(H-h)*e);cx.clip();view(next,tt(next));cx.restore();if(prog>=1)cur=next;if(prog>=1)dirty=true}
