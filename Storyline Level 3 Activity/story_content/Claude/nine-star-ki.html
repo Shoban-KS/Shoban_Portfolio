@@ -453,19 +453,11 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 let started=false,W=0,H=0,cur=0,next=0,prog=1,from=null,hover=0,clock=3,last=0,paused=calm.matches,dirty=true,thumbs=[],turn=0;
 const grid=()=>innerWidth<=760;
 function boxOf(i){if(grid()){const p=LO.indexOf(i),a=W/3,b=H/3;return[p%3*a,floor(p/3)*b,a,b]}return[(i-1)*W/9,0,W/9,H]}
-<<<<<<< HEAD
 function size(){const r=cv.getBoundingClientRect(),d=min(devicePixelRatio||1,1.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h||w===W&&h===H)return;W=w;H=h;cv.width=w;cv.height=h;cache.clear();thumbs=[];if(started)view(cur,paused&&cur?REST[cur]:paused?0:clock);dirty=true}
 function repaint(){thumbs=[];dirty=true}
 cv.addEventListener('contextrestored',repaint);document.addEventListener('visibilitychange',()=>{checked=0;repaint()});
 let checked=0,fixes=0,seen=true;new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;dirty=true}).observe(cv);
 function thumb(i,t){const[,,w,h]=boxOf(i);let c=thumbs[i];if(!c){c=thumbs[i]=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);c.addEventListener('contextrestored',repaint)}paint(c.getContext('2d',CPU),i,c.width,c.height,t)}
-=======
-function size(){const r=cv.getBoundingClientRect(),d=min(devicePixelRatio||1,1.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h||w===W&&h===H)return;W=w;H=h;cv.width=w;cv.height=h;cache.clear();thumbs=[];dirty=true}
-function repaint(){thumbs=[];dirty=true}
-cv.addEventListener('contextrestored',repaint);addEventListener('pageshow',repaint);document.addEventListener('visibilitychange',()=>{checked=0;repaint()});
-let checked=0,fixes=0,seen=true;new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;dirty=true}).observe(cv);
-function thumb(i,t){const[,,w,h]=boxOf(i);let c=thumbs[i];if(!c){c=thumbs[i]=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);c.addEventListener('contextrestored',repaint)}paint(c.getContext('2d'),i,c.width,c.height,t)}
->>>>>>> 0b6ea087f7fe4f94125521201b64e8cbb40447b5
 function screen(t){
   if(!thumbs[9])for(let i=1;i<=9;i++)thumb(i,t+REST[i]);
   else if(!paused){for(let q=0;q<3;q++){turn=turn%9+1;if(turn!==hover)thumb(turn,t+REST[turn])}if(hover)thumb(hover,t+REST[hover])}
@@ -475,13 +467,9 @@ function screen(t){
     else{cx.drawImage(thumbs[i],x,y,w,h);cx.fillStyle='#0b2440';cx.fillRect(x+w-2,y,3,h);cx.fillRect(x,y+h-2,w,3)}cx.restore()}
 }
 const view=(i,t)=>i?paint(cx,i,W,H,t):screen(t);
-<<<<<<< HEAD
 // Every canvas is drawn by the processor, never the graphics card, at a steady 30 frames a second:
 // on some computers the constant drawing made the browser's graphics system restart, which looked like a page refresh.
 function frame(now){requestAnimationFrame(frame);if(now-last<31)return;const dt=min(.05,(now-last)/1000||0);last=now;if(document.hidden||!seen&&prog>=1)return;
-=======
-function frame(now){requestAnimationFrame(frame);const dt=min(.05,(now-last)/1000||0);last=now;if(document.hidden||!seen&&prog>=1)return;
->>>>>>> 0b6ea087f7fe4f94125521201b64e8cbb40447b5
   if(now-checked>1000){checked=now;if(fixes<30&&!intact()){fixes++;cache.clear();repaint()}}
   if(!paused)clock+=dt;if(paused&&prog>=1&&!dirty)return;dirty=false;
   const t=paused?0:clock,tt=i=>paused&&i?REST[i]:t;
